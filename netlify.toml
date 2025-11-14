@@ -1,0 +1,23 @@
+[build]
+  command = "pip install --upgrade pip && pip install -r requirements.txt"
+  publish = "public"
+
+[functions]
+  directory = "netlify/functions"
+  included_files = [
+    "app.py",
+    "templates/**",
+    "uploads/**",
+    "run.py",
+    "init_db.py"
+  ]
+
+[functions."farmer_app"]
+  timeout = 30
+  memory = 1024
+
+[[redirects]]
+  from = "/*"
+  to = "/.netlify/functions/farmer_app"
+  status = 200
+

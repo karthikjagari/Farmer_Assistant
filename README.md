@@ -242,6 +242,16 @@ pytest
 4. **File Storage**: Use cloud storage (AWS S3, Google Cloud Storage)
 5. **Email Service**: Use transactional email services (SendGrid, Mailgun)
 
+### Netlify (Serverless) Deployment
+
+See `NETLIFY_DEPLOYMENT.md` for the full step-by-step guide. High-level steps:
+
+1. Install & login to Netlify CLI.
+2. Run `netlify init` to create/link a site.
+3. Set the required environment variables (`SECRET_KEY`, `DATABASE_URL`, etc.) in the Netlify dashboard.
+4. Deploy with `netlify deploy --build --prod`.
+5. Hit `/api/init-db` once (with the `INIT_DB_KEY`) to bootstrap tables, admin user, and sample topics.
+
 ### Docker Deployment
 
 ```dockerfile
