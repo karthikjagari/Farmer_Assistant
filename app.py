@@ -24,9 +24,37 @@ load_dotenv()
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = os.getenv('SECRET_KEY', 'your-secret-key-here')
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///farmer_assistance.db'
+
+# Database configuration - PostgreSQL for Vercel, SQLite for local development
+database_url = os.getenv('DATABASE_URL')
+if database_url:
+    # PostgreSQL for production (Vercel)
+    if database_url.startswith('postgres://'):
+        database_url = database_url.replace('postgres://', 'postgresql://', 1)
+    app.config['SQLALCHEMY_DATABASE_URI'] = database_url
+else:
+    # SQLite for local development
+    app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///farmer_assistance.db'
+
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
-app.config['UPLOAD_FOLDER'] = 'uploads'
+app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {
+    'pool_pre_ping': True,
+    'pool_recycle': 300,
+}
+
+# File upload configuration
+# For Vercel, use external storage (S3, Cloudinary, etc.)
+# For local, use local uploads folder
+if os.getenv('VERCEL'):
+    # Vercel deployment - use external storage
+    app.config['UPLOAD_FOLDER'] = None  # Files should go to external storage
+    app.config['USE_EXTERNAL_STORAGE'] = True
+else:
+    # Local development
+    app.config['UPLOAD_FOLDER'] = 'uploads'
+    app.config['USE_EXTERNAL_STORAGE'] = False
+    os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
+
 app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024  # 16MB max file size
 
 # Email configuration
@@ -44,8 +72,9 @@ login_manager.init_app(app)
 login_manager.login_view = 'login'
 CORS(app)
 
-# Create upload folder
-os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
+# Create upload folder only for local development
+if not app.config.get('USE_EXTERNAL_STORAGE', False):
+    os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
 
 # Database Models
 class User(UserMixin, db.Model):
@@ -278,10 +307,19 @@ def submit_query():
         if 'media' in files and files['media'].filename:
             file = files['media']
             if file and allowed_file(file.filename):
-                filename = secure_filename(file.filename)
-                filepath = os.path.join(app.config['UPLOAD_FOLDER'], filename)
-                file.save(filepath)
-                media_path = filepath
+                if app.config.get('USE_EXTERNAL_STORAGE', False):
+                    # For Vercel: Upload to external storage (S3, Cloudinary, etc.)
+                    # TODO: Implement external storage upload
+                    # For now, store file data in database or use a service like Cloudinary
+                    # Example: media_path = upload_to_cloudinary(file)
+                    media_path = f"external_storage/{secure_filename(file.filename)}"
+                    # Note: In production, implement actual external storage upload
+                else:
+                    # Local development: Save to uploads folder
+                    filename = secure_filename(file.filename)
+                    filepath = os.path.join(app.config['UPLOAD_FOLDER'], filename)
+                    file.save(filepath)
+                    media_path = filepath
         
         # Create query
         query = Query(
@@ -444,6 +482,70 @@ def get_available_queries():
         'farmer_name': User.query.get(query.farmer_id).username,
         'topic_name': Topic.query.get(query.topic_id).name
     } for query in queries])
+
+@app.route('/api/init-db', methods=['POST'])
+def init_database():
+    """
+    One-time database initialization endpoint
+    Call this once after deployment to set up the database
+    SECURITY: Remove or protect this route after initialization!
+    """
+    init_key = os.getenv('INIT_DB_KEY', 'change-this-key')
+    provided_key = request.headers.get('X-Init-Key') or request.json.get('init_key') if request.is_json else None
+    
+    if provided_key != init_key:
+        return jsonify({'error': 'Unauthorized. Provide X-Init-Key header or init_key in body.'}), 401
+    
+    try:
+        with app.app_context():
+            # Create tables
+            db.create_all()
+            
+            # Create admin user
+            admin = User.query.filter_by(user_type='admin').first()
+            if not admin:
+                from werkzeug.security import generate_password_hash
+                admin = User(
+                    username='admin',
+                    email='admin@farmerassistant.com',
+                    password_hash=generate_password_hash('admin123'),
+                    phone='1234567890',
+                    district='Mumbai',
+                    language='en',
+                    user_type='admin',
+                    is_verified=True
+                )
+                db.session.add(admin)
+                db.session.commit()
+            
+            # Create sample topics
+            if Topic.query.count() == 0:
+                topics_data = [
+                    {'name': 'Crop Diseases', 'description': 'Identification and treatment of plant diseases', 'category': 'crop_diseases'},
+                    {'name': 'Pest Management', 'description': 'Control and prevention of agricultural pests', 'category': 'pest_management'},
+                    {'name': 'Soil Health', 'description': 'Soil testing, improvement, and maintenance', 'category': 'soil_health'},
+                    {'name': 'Irrigation', 'description': 'Water management and irrigation systems', 'category': 'irrigation'},
+                    {'name': 'Fertilizers', 'description': 'Organic and chemical fertilizer application', 'category': 'fertilizers'},
+                    {'name': 'Weather Information', 'description': 'Weather forecasts and climate advice', 'category': 'weather'},
+                    {'name': 'Market Prices', 'description': 'Current crop prices and market trends', 'category': 'market_prices'},
+                    {'name': 'Farming Equipment', 'description': 'Agricultural machinery and tools', 'category': 'equipment'},
+                    {'name': 'Organic Farming', 'description': 'Sustainable and organic farming practices', 'category': 'organic_farming'}
+                ]
+                for topic_data in topics_data:
+                    topic = Topic(**topic_data)
+                    db.session.add(topic)
+                db.session.commit()
+        
+        return jsonify({
+            'message': 'Database initialized successfully',
+            'admin_credentials': {
+                'email': 'admin@farmerassistant.com',
+                'password': 'admin123',
+                'warning': 'Please change these credentials immediately!'
+            }
+        })
+    except Exception as e:
+        return jsonify({'error': f'Database initialization failed: {str(e)}'}), 500
 
 if __name__ == '__main__':
     with app.app_context():
