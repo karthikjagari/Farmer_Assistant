@@ -273,8 +273,8 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 
 For support and questions:
 - Create an issue on GitHub
-- Email: support@farmerassistant.com
-- Phone: +91 1800-123-4567
+- Email: jktechverse1@gmail.com
+- Phone: +91 7995360259
 
 ## 🙏 Acknowledgments
 
