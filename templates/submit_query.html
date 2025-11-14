@@ -1,0 +1,369 @@
+{% extends "base.html" %}
+
+{% block title %}Submit Query - Farmer Assistance Platform{% endblock %}
+
+{% block content %}
+<style>
+    @media (max-width: 768px) {
+        .col-md-3 {
+            margin-bottom: 0.5rem;
+        }
+        
+        .card-body {
+            padding: 1.5rem !important;
+        }
+        
+        .preview-section {
+            margin-top: 1rem;
+        }
+    }
+    
+    @media (max-width: 576px) {
+        h4 {
+            font-size: 1.25rem;
+        }
+        
+        .card-body {
+            padding: 1rem !important;
+        }
+        
+        .col-md-3 {
+            flex: 0 0 50%;
+            max-width: 50%;
+        }
+        
+        .btn-lg {
+            padding: 0.5rem 1rem;
+            font-size: 0.9rem;
+        }
+        
+        .preview-section img,
+        .preview-section video {
+            max-width: 100%;
+            height: auto;
+        }
+    }
+</style>
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-question-circle me-2"></i>Ask Your Farming Question
+                    </h4>
+                </div>
+                <div class="card-body p-4">
+                    <form id="queryForm" enctype="multipart/form-data">
+                        <!-- Topic Selection -->
+                        <div class="mb-4">
+                            <label for="topic" class="form-label">Select Topic *</label>
+                            <select class="form-select" id="topic" name="topic_id" required>
+                                <option value="">Choose a topic for your question</option>
+                                {% for topic in topics %}
+                                    <option value="{{ topic.id }}">{{ topic.name }} - {{ topic.description }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Query Title -->
+                        <div class="mb-4">
+                            <label for="title" class="form-label">Question Title *</label>
+                            <input type="text" class="form-control" id="title" name="title" 
+                                   placeholder="Brief title for your question" required>
+                        </div>
+
+                        <!-- Query Type Selection -->
+                        <div class="mb-4">
+                            <label class="form-label">How would you like to ask your question? *</label>
+                            <div class="row">
+                                <div class="col-md-3 mb-2">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="query_type" 
+                                               id="typeText" value="text" checked>
+                                        <label class="form-check-label" for="typeText">
+                                            <i class="fas fa-font me-1"></i>Text
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-2">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="query_type" 
+                                               id="typeImage" value="image">
+                                        <label class="form-check-label" for="typeImage">
+                                            <i class="fas fa-image me-1"></i>Image
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-2">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="query_type" 
+                                               id="typeVoice" value="voice">
+                                        <label class="form-check-label" for="typeVoice">
+                                            <i class="fas fa-microphone me-1"></i>Voice
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-2">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="query_type" 
+                                               id="typeVideo" value="video">
+                                        <label class="form-check-label" for="typeVideo">
+                                            <i class="fas fa-video me-1"></i>Video
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Text Input -->
+                        <div id="textInput" class="mb-4">
+                            <label for="description" class="form-label">Describe your question in detail *</label>
+                            <textarea class="form-control" id="description" name="description" rows="6" 
+                                      placeholder="Please provide detailed information about your farming issue, including crop type, symptoms, location, and any other relevant details..."></textarea>
+                        </div>
+
+                        <!-- Media Input -->
+                        <div id="mediaInput" class="mb-4" style="display: none;">
+                            <label for="media" class="form-label">Upload Media File *</label>
+                            <input type="file" class="form-control" id="media" name="media" accept="">
+                            <div class="form-text">
+                                <span id="fileInfo">Supported formats: Images (JPG, PNG, GIF), Audio (MP3, WAV), Video (MP4, AVI, MOV)</span>
+                            </div>
+                        </div>
+
+                        <!-- Voice Recording -->
+                        <div id="voiceRecording" class="mb-4" style="display: none;">
+                            <label class="form-label">Record Your Question</label>
+                            <div class="card">
+                                <div class="card-body text-center">
+                                    <button type="button" class="btn btn-primary btn-lg" id="recordBtn">
+                                        <i class="fas fa-microphone me-2"></i>Start Recording
+                                    </button>
+                                    <div id="recordingStatus" class="mt-3" style="display: none;">
+                                        <div class="d-flex align-items-center justify-content-center">
+                                            <div class="spinner-border spinner-border-sm text-danger me-2" role="status"></div>
+                                            <span class="text-danger">Recording...</span>
+                                        </div>
+                                        <button type="button" class="btn btn-danger mt-2" id="stopRecordBtn">
+                                            <i class="fas fa-stop me-2"></i>Stop Recording
+                                        </button>
+                                    </div>
+                                    <div id="recordingResult" class="mt-3" style="display: none;">
+                                        <audio id="audioPlayer" controls class="w-100"></audio>
+                                        <button type="button" class="btn btn-outline-danger mt-2" id="deleteRecording">
+                                            <i class="fas fa-trash me-2"></i>Delete Recording
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Preview Section -->
+                        <div id="previewSection" class="mb-4" style="display: none;">
+                            <label class="form-label">Preview</label>
+                            <div class="card">
+                                <div class="card-body">
+                                    <div id="previewContent"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-paper-plane me-2"></i>Submit Question
+                            </button>
+                            <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let mediaRecorder;
+let audioChunks = [];
+let audioBlob = null;
+
+// Handle query type changes
+document.querySelectorAll('input[name="query_type"]').forEach(radio => {
+    radio.addEventListener('change', function() {
+        const type = this.value;
+        
+        // Hide all input sections
+        document.getElementById('textInput').style.display = 'none';
+        document.getElementById('mediaInput').style.display = 'none';
+        document.getElementById('voiceRecording').style.display = 'none';
+        
+        // Show relevant section
+        if (type === 'text') {
+            document.getElementById('textInput').style.display = 'block';
+        } else if (type === 'image') {
+            document.getElementById('mediaInput').style.display = 'block';
+            document.getElementById('media').accept = 'image/*';
+            document.getElementById('fileInfo').textContent = 'Supported formats: JPG, PNG, GIF (Max 5MB)';
+        } else if (type === 'voice') {
+            document.getElementById('voiceRecording').style.display = 'block';
+        } else if (type === 'video') {
+            document.getElementById('mediaInput').style.display = 'block';
+            document.getElementById('media').accept = 'video/*';
+            document.getElementById('fileInfo').textContent = 'Supported formats: MP4, AVI, MOV (Max 16MB)';
+        }
+        
+        updatePreview();
+    });
+});
+
+// File input change
+document.getElementById('media').addEventListener('change', function() {
+    updatePreview();
+});
+
+// Voice recording functionality
+document.getElementById('recordBtn').addEventListener('click', async function() {
+    try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mediaRecorder = new MediaRecorder(stream);
+        audioChunks = [];
+        
+        mediaRecorder.ondataavailable = (event) => {
+            audioChunks.push(event.data);
+        };
+        
+        mediaRecorder.onstop = () => {
+            audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+            const audioUrl = URL.createObjectURL(audioBlob);
+            document.getElementById('audioPlayer').src = audioUrl;
+            document.getElementById('recordingResult').style.display = 'block';
+            updatePreview();
+        };
+        
+        mediaRecorder.start();
+        document.getElementById('recordingStatus').style.display = 'block';
+        this.style.display = 'none';
+        
+    } catch (error) {
+        alert('Error accessing microphone. Please ensure you have granted microphone permissions.');
+    }
+});
+
+document.getElementById('stopRecordBtn').addEventListener('click', function() {
+    if (mediaRecorder && mediaRecorder.state === 'recording') {
+        mediaRecorder.stop();
+        mediaRecorder.stream.getTracks().forEach(track => track.stop());
+        document.getElementById('recordingStatus').style.display = 'none';
+        document.getElementById('recordBtn').style.display = 'inline-block';
+    }
+});
+
+document.getElementById('deleteRecording').addEventListener('click', function() {
+    audioBlob = null;
+    document.getElementById('recordingResult').style.display = 'none';
+    document.getElementById('audioPlayer').src = '';
+    updatePreview();
+});
+
+// Update preview
+function updatePreview() {
+    const type = document.querySelector('input[name="query_type"]:checked').value;
+    const title = document.getElementById('title').value;
+    const description = document.getElementById('description').value;
+    const file = document.getElementById('media').files[0];
+    
+    let previewHTML = '';
+    
+    if (title) {
+        previewHTML += `<h5>${title}</h5>`;
+    }
+    
+    if (description && type === 'text') {
+        previewHTML += `<p>${description}</p>`;
+    }
+    
+    if (type === 'image' && file) {
+        previewHTML += `<img src="${URL.createObjectURL(file)}" class="img-fluid rounded" style="max-height: 200px;">`;
+    } else if (type === 'video' && file) {
+        previewHTML += `<video controls class="w-100" style="max-height: 200px;"><source src="${URL.createObjectURL(file)}" type="${file.type}"></video>`;
+    } else if (type === 'voice' && audioBlob) {
+        previewHTML += `<audio controls class="w-100"><source src="${URL.createObjectURL(audioBlob)}" type="audio/wav"></audio>`;
+    }
+    
+    if (previewHTML) {
+        document.getElementById('previewContent').innerHTML = previewHTML;
+        document.getElementById('previewSection').style.display = 'block';
+    } else {
+        document.getElementById('previewSection').style.display = 'none';
+    }
+}
+
+// Form submission
+document.getElementById('queryForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    
+    // Add voice recording if available
+    if (audioBlob) {
+        formData.append('media', audioBlob, 'recording.wav');
+    }
+    
+    // Show loading state
+    const submitBtn = this.querySelector('button[type="submit"]');
+    const originalText = submitBtn.innerHTML;
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Submitting...';
+    submitBtn.disabled = true;
+    
+    try {
+        const response = await fetch('/submit_query', {
+            method: 'POST',
+            body: formData
+        });
+        
+        const result = await response.json();
+        
+        if (response.ok) {
+            showAlert(result.message, 'success');
+            setTimeout(() => {
+                window.location.href = '/dashboard';
+            }, 2000);
+        } else {
+            showAlert(result.error, 'danger');
+        }
+    } catch (error) {
+        showAlert('An error occurred. Please try again.', 'danger');
+    } finally {
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+    }
+});
+
+// Real-time preview updates
+document.getElementById('title').addEventListener('input', updatePreview);
+document.getElementById('description').addEventListener('input', updatePreview);
+
+function showAlert(message, type) {
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+    alertDiv.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    const container = document.querySelector('.card-body');
+    container.insertBefore(alertDiv, container.firstChild);
+    
+    setTimeout(() => {
+        if (alertDiv.parentNode) {
+            alertDiv.remove();
+        }
+    }, 5000);
+}
+</script>
+{% endblock %}

@@ -1,0 +1,297 @@
+{% extends "base.html" %}
+
+{% block title %}Farmer Dashboard - Farmer Assistance Platform{% endblock %}
+
+{% block content %}
+<style>
+    @media (max-width: 768px) {
+        .col-md-3 {
+            margin-bottom: 1rem;
+        }
+        
+        .col-md-4.text-md-end {
+            text-align: center !important;
+            margin-top: 1rem;
+        }
+        
+        .btn-group {
+            flex-wrap: wrap;
+            width: 100%;
+        }
+        
+        .btn-group .btn {
+            flex: 1 1 auto;
+            min-width: 80px;
+            font-size: 0.875rem;
+            padding: 0.375rem 0.5rem;
+        }
+        
+        .card-header {
+            flex-direction: column;
+            align-items: flex-start !important;
+        }
+        
+        .card-header h4 {
+            margin-bottom: 1rem;
+        }
+        
+        table {
+            font-size: 0.875rem;
+        }
+        
+        .table-responsive {
+            overflow-x: auto;
+        }
+    }
+    
+    @media (max-width: 576px) {
+        h2 {
+            font-size: 1.25rem;
+        }
+        
+        h3 {
+            font-size: 1.5rem;
+        }
+        
+        .btn-lg {
+            padding: 0.5rem 1rem;
+            font-size: 0.9rem;
+        }
+        
+        .btn-group .btn {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+        }
+        
+        table {
+            font-size: 0.75rem;
+        }
+        
+        .table th,
+        .table td {
+            padding: 0.5rem;
+        }
+    }
+</style>
+<div class="container py-4">
+    <!-- Welcome Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h2 class="mb-2">
+                                <i class="fas fa-user-farmer me-2"></i>
+                                Welcome, {{ current_user.username }}!
+                            </h2>
+                            <p class="mb-0">Get expert farming advice in {{ current_user.language }}. Your queries will be answered by verified agricultural experts.</p>
+                        </div>
+                        <div class="col-md-4 text-md-end">
+                            <a href="{{ url_for('submit_query') }}" class="btn btn-light btn-lg">
+                                <i class="fas fa-plus me-2"></i>Ask New Question
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h3 class="text-primary">{{ queries|length }}</h3>
+                    <p class="mb-0">Total Queries</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h3 class="text-warning">{{ queries|selectattr('status', 'equalto', 'pending')|list|length }}</h3>
+                    <p class="mb-0">Pending</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h3 class="text-info">{{ queries|selectattr('status', 'equalto', 'assigned')|list|length }}</h3>
+                    <p class="mb-0">Assigned</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h3 class="text-success">{{ queries|selectattr('status', 'equalto', 'resolved')|list|length }}</h3>
+                    <p class="mb-0">Resolved</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Queries Section -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">
+                        <i class="fas fa-question-circle me-2"></i>My Queries
+                    </h4>
+                    <div class="btn-group" role="group">
+                        <button type="button" class="btn btn-outline-primary active" data-filter="all">All</button>
+                        <button type="button" class="btn btn-outline-warning" data-filter="pending">Pending</button>
+                        <button type="button" class="btn btn-outline-info" data-filter="assigned">Assigned</button>
+                        <button type="button" class="btn btn-outline-success" data-filter="resolved">Resolved</button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if queries %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Query</th>
+                                        <th>Type</th>
+                                        <th>Status</th>
+                                        <th>Date</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for query in queries %}
+                                    <tr data-status="{{ query.status }}">
+                                        <td>
+                                            <strong>{{ query.title }}</strong>
+                                            <br>
+                                            <small class="text-muted">{{ query.description[:100] }}{% if query.description|length > 100 %}...{% endif %}</small>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-secondary">
+                                                <i class="fas fa-{{ 'text' if query.query_type == 'text' else 'image' if query.query_type == 'image' else 'microphone' if query.query_type == 'voice' else 'video' }} me-1"></i>
+                                                {{ query.query_type.title() }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <span class="status-badge status-{{ query.status }}">
+                                                {{ query.status.title() }}
+                                            </span>
+                                        </td>
+                                        <td>{{ query.created_at.strftime('%d %b %Y') }}</td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary" onclick="viewQuery({{ query.id }})">
+                                                <i class="fas fa-eye me-1"></i>View
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-question-circle fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">No queries yet</h5>
+                            <p class="text-muted">Start by asking your first farming question!</p>
+                            <a href="{{ url_for('submit_query') }}" class="btn btn-primary">
+                                <i class="fas fa-plus me-2"></i>Ask Your First Question
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Query Detail Modal -->
+<div class="modal fade" id="queryModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Query Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="queryModalBody">
+                <!-- Content will be loaded here -->
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Filter functionality
+document.querySelectorAll('[data-filter]').forEach(button => {
+    button.addEventListener('click', function() {
+        const filter = this.getAttribute('data-filter');
+        
+        // Update active button
+        document.querySelectorAll('[data-filter]').forEach(btn => btn.classList.remove('active'));
+        this.classList.add('active');
+        
+        // Filter table rows
+        const rows = document.querySelectorAll('tbody tr');
+        rows.forEach(row => {
+            if (filter === 'all' || row.getAttribute('data-status') === filter) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    });
+});
+
+// View query details
+async function viewQuery(queryId) {
+    try {
+        const response = await fetch(`/api/queries/${queryId}`);
+        const data = await response.json();
+        
+        const modalBody = document.getElementById('queryModalBody');
+        modalBody.innerHTML = `
+            <div class="mb-4">
+                <h6>Query Details</h6>
+                <div class="card">
+                    <div class="card-body">
+                        <h5>${data.query.title}</h5>
+                        <p>${data.query.description}</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="status-badge status-${data.query.status}">${data.query.status}</span>
+                            <small class="text-muted">${new Date(data.query.created_at).toLocaleDateString()}</small>
+                        </div>
+                        ${data.query.media_path ? `<div class="mt-3"><strong>Media:</strong> <a href="${data.query.media_path}" target="_blank">View Attachment</a></div>` : ''}
+                    </div>
+                </div>
+            </div>
+            
+            <div>
+                <h6>Expert Responses</h6>
+                ${data.responses.length > 0 ? data.responses.map(response => `
+                    <div class="card mb-3">
+                        <div class="card-body">
+                            <p>${response.response_text}</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-primary"><strong>${response.expert_name}</strong></small>
+                                <small class="text-muted">${new Date(response.created_at).toLocaleDateString()}</small>
+                            </div>
+                        </div>
+                    </div>
+                `).join('') : '<p class="text-muted">No responses yet. Our experts will respond soon!</p>'}
+            </div>
+        `;
+        
+        const modal = new bootstrap.Modal(document.getElementById('queryModal'));
+        modal.show();
+    } catch (error) {
+        console.error('Error loading query details:', error);
+        alert('Error loading query details. Please try again.');
+    }
+}
+</script>
+{% endblock %}

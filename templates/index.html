@@ -1,0 +1,313 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Farmer Assistance Platform{% endblock %}
+
+{% block content %}
+<style>
+    @media (max-width: 768px) {
+        .display-4 {
+            font-size: 2rem;
+        }
+        
+        .display-5 {
+            font-size: 1.75rem;
+        }
+        
+        .lead {
+            font-size: 1rem;
+        }
+        
+        .d-flex.gap-3 {
+            flex-direction: column;
+            gap: 0.75rem !important;
+        }
+        
+        .d-flex.gap-3 .btn {
+            width: 100%;
+        }
+        
+        .col-lg-6.text-center {
+            margin-top: 2rem;
+        }
+        
+        .col-md-4 {
+            margin-bottom: 2rem;
+        }
+    }
+    
+    @media (max-width: 576px) {
+        .display-4 {
+            font-size: 1.5rem;
+        }
+        
+        .display-5 {
+            font-size: 1.5rem;
+        }
+        
+        .hero-section {
+            padding: 30px 0 !important;
+        }
+        
+        .btn-lg {
+            padding: 0.5rem 1rem;
+            font-size: 0.9rem;
+        }
+        
+        .feature-icon {
+            font-size: 2rem !important;
+        }
+        
+        h4 {
+            font-size: 1.1rem;
+        }
+    }
+</style>
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold mb-4">
+                    <i class="fas fa-seedling me-3"></i>
+                    Expert Farming Advice in Your Language
+                </h1>
+                <p class="lead mb-4">
+                    Connect with agricultural experts, get weather updates, crop prices, and farming advice 
+                    in your regional language. No more relying on hearsay - get reliable information instantly.
+                </p>
+                <div class="d-flex gap-3">
+                    {% if not current_user.is_authenticated %}
+                        <a href="{{ url_for('register') }}" class="btn btn-light btn-lg">
+                            <i class="fas fa-user-plus me-2"></i>Get Started
+                        </a>
+                        <a href="{{ url_for('login') }}" class="btn btn-outline-light btn-lg">
+                            <i class="fas fa-sign-in-alt me-2"></i>Login
+                        </a>
+                    {% else %}
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-light btn-lg">
+                            <i class="fas fa-tachometer-alt me-2"></i>Go to Dashboard
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-lg-6 text-center">
+                <img src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" 
+                     alt="Farmer in field" class="img-fluid rounded-3 shadow">
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row text-center mb-5">
+            <div class="col-lg-8 mx-auto">
+                <h2 class="display-5 fw-bold mb-3">Why Choose Our Platform?</h2>
+                <p class="lead text-muted">
+                    We understand the challenges farmers face and provide solutions that work for you.
+                </p>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card h-100 feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-language"></i>
+                    </div>
+                    <h4>Multilingual Support</h4>
+                    <p class="text-muted">
+                        Ask questions in your regional language - Hindi, Tamil, Telugu, Bengali, Marathi, and more.
+                        No language barrier between you and expert advice.
+                    </p>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card h-100 feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-mobile-alt"></i>
+                    </div>
+                    <h4>Multiple Input Methods</h4>
+                    <p class="text-muted">
+                        Submit queries through text, images, voice recordings, or videos. 
+                        Show us your crop issues directly for better diagnosis.
+                    </p>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card h-100 feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-user-tie"></i>
+                    </div>
+                    <h4>Expert Network</h4>
+                    <p class="text-muted">
+                        Connect with verified agricultural experts from your district. 
+                        Get personalized advice based on your local conditions.
+                    </p>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card h-100 feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-cloud-sun"></i>
+                    </div>
+                    <h4>Weather & Market Info</h4>
+                    <p class="text-muted">
+                        Get real-time weather updates and current crop prices. 
+                        Make informed decisions about your farming activities.
+                    </p>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card h-100 feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h4>Verified Information</h4>
+                    <p class="text-muted">
+                        All experts are verified and qualified. No more relying on hearsay - 
+                        get accurate, reliable information from trusted sources.
+                    </p>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card h-100 feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-history"></i>
+                    </div>
+                    <h4>Query History</h4>
+                    <p class="text-muted">
+                        Track all your previous queries and responses. 
+                        Never lose important farming advice and build your knowledge base.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row text-center mb-5">
+            <div class="col-lg-8 mx-auto">
+                <h2 class="display-5 fw-bold mb-3">How It Works</h2>
+                <p class="lead text-muted">
+                    Getting expert farming advice is just a few clicks away
+                </p>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-3 text-center">
+                <div class="position-relative mb-4">
+                    <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center" 
+                         style="width: 80px; height: 80px; font-size: 2rem; font-weight: bold;">
+                        1
+                    </div>
+                </div>
+                <h5>Register & Verify</h5>
+                <p class="text-muted">Create your account and verify with OTP to get started</p>
+            </div>
+            
+            <div class="col-md-3 text-center">
+                <div class="position-relative mb-4">
+                    <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center" 
+                         style="width: 80px; height: 80px; font-size: 2rem; font-weight: bold;">
+                        2
+                    </div>
+                </div>
+                <h5>Ask Your Question</h5>
+                <p class="text-muted">Submit your farming query in text, image, voice, or video</p>
+            </div>
+            
+            <div class="col-md-3 text-center">
+                <div class="position-relative mb-4">
+                    <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center" 
+                         style="width: 80px; height: 80px; font-size: 2rem; font-weight: bold;">
+                        3
+                    </div>
+                </div>
+                <h5>Expert Assignment</h5>
+                <p class="text-muted">Your query gets assigned to a relevant expert in your district</p>
+            </div>
+            
+            <div class="col-md-3 text-center">
+                <div class="position-relative mb-4">
+                    <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center" 
+                         style="width: 80px; height: 80px; font-size: 2rem; font-weight: bold;">
+                        4
+                    </div>
+                </div>
+                <h5>Get Expert Advice</h5>
+                <p class="text-muted">Receive detailed, personalized advice from agricultural experts</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Statistics Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row text-center">
+            <div class="col-md-3 mb-4">
+                <div class="card border-0 bg-primary text-white">
+                    <div class="card-body">
+                        <h3 class="display-4 fw-bold">10,000+</h3>
+                        <p class="mb-0">Farmers Helped</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="card border-0 bg-success text-white">
+                    <div class="card-body">
+                        <h3 class="display-4 fw-bold">500+</h3>
+                        <p class="mb-0">Expert Advisors</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="card border-0 bg-info text-white">
+                    <div class="card-body">
+                        <h3 class="display-4 fw-bold">25,000+</h3>
+                        <p class="mb-0">Queries Resolved</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="card border-0 bg-warning text-white">
+                    <div class="card-body">
+                        <h3 class="display-4 fw-bold">15+</h3>
+                        <p class="mb-0">Languages</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="py-5 bg-primary text-white">
+    <div class="container text-center">
+        <h2 class="display-5 fw-bold mb-4">Ready to Get Expert Farming Advice?</h2>
+        <p class="lead mb-4">
+            Join thousands of farmers who are already getting reliable advice and improving their yields.
+        </p>
+        {% if not current_user.is_authenticated %}
+            <a href="{{ url_for('register') }}" class="btn btn-light btn-lg">
+                <i class="fas fa-user-plus me-2"></i>Start Your Journey Today
+            </a>
+        {% else %}
+            <a href="{{ url_for('submit_query') }}" class="btn btn-light btn-lg">
+                <i class="fas fa-question-circle me-2"></i>Ask Your First Question
+            </a>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

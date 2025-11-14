@@ -1,0 +1,41 @@
+# Farmer Assistance Platform Environment Configuration
+
+# Flask Configuration
+SECRET_KEY=your-super-secret-key-change-this-in-production
+FLASK_ENV=development
+DEBUG=True
+
+# Database Configuration
+DATABASE_URL=sqlite:///farmer_assistance.db
+
+# Email Configuration (for OTP verification)
+MAIL_USERNAME=your-email@gmail.com
+MAIL_PASSWORD=your-app-password
+MAIL_SERVER=smtp.gmail.com
+MAIL_PORT=587
+MAIL_USE_TLS=True
+
+# File Upload Configuration
+UPLOAD_FOLDER=uploads
+MAX_CONTENT_LENGTH=16777216  # 16MB in bytes
+
+# Application Settings
+LANGUAGES=['en', 'hi', 'ta', 'te', 'bn', 'mr', 'gu', 'kn', 'ml', 'pa']
+DEFAULT_LANGUAGE=en
+
+# Security Settings
+SESSION_COOKIE_SECURE=False  # Set to True in production with HTTPS
+SESSION_COOKIE_HTTPONLY=True
+PERMANENT_SESSION_LIFETIME=3600  # 1 hour in seconds
+
+# Expert Assignment Settings
+AUTO_ASSIGN_EXPERTS=True
+EXPERT_RESPONSE_TIMEOUT=72  # hours
+
+# Notification Settings
+ENABLE_EMAIL_NOTIFICATIONS=True
+ENABLE_SMS_NOTIFICATIONS=False  # Requires SMS service integration
+
+# API Rate Limiting
+RATE_LIMIT_PER_MINUTE=60
+RATE_LIMIT_PER_HOUR=1000

@@ -1,0 +1,616 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Farmer Assistance Platform{% endblock %}
+
+{% block content %}
+<style>
+    @media (max-width: 768px) {
+        .col-md-3 {
+            margin-bottom: 1rem;
+        }
+        
+        .col-md-4.text-md-end {
+            text-align: center !important;
+            margin-top: 1rem;
+        }
+        
+        .nav-tabs {
+            flex-wrap: wrap;
+        }
+        
+        .nav-tabs .nav-link {
+            font-size: 0.875rem;
+            padding: 0.5rem 0.75rem;
+        }
+        
+        .table-responsive {
+            overflow-x: auto;
+        }
+        
+        table {
+            font-size: 0.875rem;
+        }
+        
+        .btn-group {
+            flex-wrap: wrap;
+        }
+    }
+    
+    @media (max-width: 576px) {
+        h2 {
+            font-size: 1.25rem;
+        }
+        
+        h3 {
+            font-size: 1.5rem;
+        }
+        
+        .nav-tabs .nav-link {
+            font-size: 0.75rem;
+            padding: 0.375rem 0.5rem;
+        }
+        
+        table {
+            font-size: 0.75rem;
+        }
+        
+        .table th,
+        .table td {
+            padding: 0.5rem;
+        }
+        
+        .modal-dialog {
+            margin: 0.5rem;
+        }
+        
+        .btn-sm {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.75rem;
+        }
+    }
+</style>
+<div class="container py-4">
+    <!-- Welcome Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-dark text-white">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h2 class="mb-2">
+                                <i class="fas fa-user-shield me-2"></i>
+                                Admin Dashboard
+                            </h2>
+                            <p class="mb-0">Manage the Farmer Assistance Platform. Monitor users, queries, and system performance.</p>
+                        </div>
+                        <div class="col-md-4 text-md-end">
+                            <div class="d-flex justify-content-around">
+                                <div class="text-center">
+                                    <span class="h4 mb-0">{{ users|length }}</span>
+                                    <small>Total Users</small>
+                                </div>
+                                <div class="text-center">
+                                    <span class="h4 mb-0">{{ queries|length }}</span>
+                                    <small>Total Queries</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h3 class="text-primary">{{ users|selectattr('user_type', 'equalto', 'farmer')|list|length }}</h3>
+                    <p class="mb-0">Farmers</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h3 class="text-success">{{ users|selectattr('user_type', 'equalto', 'expert')|list|length }}</h3>
+                    <p class="mb-0">Experts</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h3 class="text-warning">{{ queries|selectattr('status', 'equalto', 'pending')|list|length }}</h3>
+                    <p class="mb-0">Pending Queries</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h3 class="text-info">{{ queries|selectattr('status', 'equalto', 'resolved')|list|length }}</h3>
+                    <p class="mb-0">Resolved Queries</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Management Tabs -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <ul class="nav nav-tabs card-header-tabs" id="adminTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="users-tab" data-bs-toggle="tab" data-bs-target="#users" type="button" role="tab">
+                                <i class="fas fa-users me-2"></i>Users Management
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="queries-tab" data-bs-toggle="tab" data-bs-target="#queries" type="button" role="tab">
+                                <i class="fas fa-question-circle me-2"></i>Queries Overview
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="topics-tab" data-bs-toggle="tab" data-bs-target="#topics" type="button" role="tab">
+                                <i class="fas fa-tags me-2"></i>Topics Management
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="experts-tab" data-bs-toggle="tab" data-bs-target="#experts" type="button" role="tab">
+                                <i class="fas fa-user-tie me-2"></i>Expert Assignment
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+                <div class="card-body">
+                    <div class="tab-content" id="adminTabsContent">
+                        <!-- Users Management Tab -->
+                        <div class="tab-pane fade show active" id="users" role="tabpanel">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5>Registered Users</h5>
+                                <div class="btn-group" role="group">
+                                    <button type="button" class="btn btn-outline-primary active" data-filter="all">All</button>
+                                    <button type="button" class="btn btn-outline-success" data-filter="farmer">Farmers</button>
+                                    <button type="button" class="btn btn-outline-info" data-filter="expert">Experts</button>
+                                </div>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Username</th>
+                                            <th>Email</th>
+                                            <th>Type</th>
+                                            <th>District</th>
+                                            <th>Language</th>
+                                            <th>Status</th>
+                                            <th>Joined</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for user in users %}
+                                        <tr data-type="{{ user.user_type }}">
+                                            <td>{{ user.username }}</td>
+                                            <td>{{ user.email }}</td>
+                                            <td>
+                                                <span class="badge bg-{{ 'success' if user.user_type == 'farmer' else 'info' if user.user_type == 'expert' else 'dark' }}">
+                                                    {{ user.user_type.title() }}
+                                                </span>
+                                            </td>
+                                            <td>{{ user.district }}</td>
+                                            <td>{{ user.language }}</td>
+                                            <td>
+                                                <span class="badge bg-{{ 'success' if user.is_verified else 'warning' }}">
+                                                    {{ 'Verified' if user.is_verified else 'Pending' }}
+                                                </span>
+                                            </td>
+                                            <td>{{ user.created_at.strftime('%d %b %Y') }}</td>
+                                            <td>
+                                                <button class="btn btn-sm btn-outline-primary" onclick="viewUser({{ user.id }})">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                                {% if not user.is_verified %}
+                                                <button class="btn btn-sm btn-outline-success" onclick="verifyUser({{ user.id }})">
+                                                    <i class="fas fa-check"></i>
+                                                </button>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Queries Overview Tab -->
+                        <div class="tab-pane fade" id="queries" role="tabpanel">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5>All Queries</h5>
+                                <div class="btn-group" role="group">
+                                    <button type="button" class="btn btn-outline-primary active" data-filter="all">All</button>
+                                    <button type="button" class="btn btn-outline-warning" data-filter="pending">Pending</button>
+                                    <button type="button" class="btn btn-outline-info" data-filter="assigned">Assigned</button>
+                                    <button type="button" class="btn btn-outline-success" data-filter="resolved">Resolved</button>
+                                </div>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Title</th>
+                                            <th>Farmer</th>
+                                            <th>Type</th>
+                                            <th>Language</th>
+                                            <th>Status</th>
+                                            <th>Expert</th>
+                                            <th>Date</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for query in queries %}
+                                        <tr data-status="{{ query.status }}">
+                                            <td>{{ query.title }}</td>
+                                            <td>{{ query.farmer_id }}</td>
+                                            <td>
+                                                <span class="badge bg-secondary">
+                                                    <i class="fas fa-{{ 'text' if query.query_type == 'text' else 'image' if query.query_type == 'image' else 'microphone' if query.query_type == 'voice' else 'video' }} me-1"></i>
+                                                    {{ query.query_type.title() }}
+                                                </span>
+                                            </td>
+                                            <td>{{ query.language }}</td>
+                                            <td>
+                                                <span class="status-badge status-{{ query.status }}">
+                                                    {{ query.status.title() }}
+                                                </span>
+                                            </td>
+                                            <td>{{ query.assigned_expert or 'Not Assigned' }}</td>
+                                            <td>{{ query.created_at.strftime('%d %b %Y') }}</td>
+                                            <td>
+                                                <button class="btn btn-sm btn-outline-primary" onclick="viewQuery({{ query.id }})">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Topics Management Tab -->
+                        <div class="tab-pane fade" id="topics" role="tabpanel">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5>Manage Topics</h5>
+                                <button class="btn btn-primary" onclick="showAddTopicModal()">
+                                    <i class="fas fa-plus me-2"></i>Add New Topic
+                                </button>
+                            </div>
+                            <div class="row" id="topicsList">
+                                <!-- Topics will be loaded here -->
+                            </div>
+                        </div>
+
+                        <!-- Expert Assignment Tab -->
+                        <div class="tab-pane fade" id="experts" role="tabpanel">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5>Expert Area Assignment</h5>
+                                <button class="btn btn-primary" onclick="showAssignExpertModal()">
+                                    <i class="fas fa-plus me-2"></i>Assign Expert Area
+                                </button>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Expert</th>
+                                            <th>District</th>
+                                            <th>Topics</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="expertAreasList">
+                                        <!-- Expert areas will be loaded here -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Topic Modal -->
+<div class="modal fade" id="addTopicModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add New Topic</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="addTopicForm">
+                    <div class="mb-3">
+                        <label for="topicName" class="form-label">Topic Name *</label>
+                        <input type="text" class="form-control" id="topicName" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="topicDescription" class="form-label">Description</label>
+                        <textarea class="form-control" id="topicDescription" rows="3"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="topicCategory" class="form-label">Category *</label>
+                        <select class="form-select" id="topicCategory" required>
+                            <option value="">Select Category</option>
+                            <option value="crop_diseases">Crop Diseases</option>
+                            <option value="pest_management">Pest Management</option>
+                            <option value="soil_health">Soil Health</option>
+                            <option value="irrigation">Irrigation</option>
+                            <option value="fertilizers">Fertilizers</option>
+                            <option value="weather">Weather</option>
+                            <option value="market_prices">Market Prices</option>
+                            <option value="equipment">Equipment</option>
+                            <option value="organic_farming">Organic Farming</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary">Add Topic</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Assign Expert Modal -->
+<div class="modal fade" id="assignExpertModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Assign Expert Area</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="assignExpertForm">
+                    <div class="mb-3">
+                        <label for="expertSelect" class="form-label">Select Expert *</label>
+                        <select class="form-select" id="expertSelect" required>
+                            <option value="">Choose Expert</option>
+                            {% for user in users %}
+                                {% if user.user_type == 'expert' %}
+                                <option value="{{ user.id }}">{{ user.username }} ({{ user.district }})</option>
+                                {% endif %}
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="expertDistrict" class="form-label">District *</label>
+                        <input type="text" class="form-control" id="expertDistrict" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="expertTopics" class="form-label">Topics (comma-separated)</label>
+                        <input type="text" class="form-control" id="expertTopics" placeholder="e.g., crop_diseases, pest_management">
+                    </div>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary">Assign Area</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Filter functionality for users
+document.querySelectorAll('#users [data-filter]').forEach(button => {
+    button.addEventListener('click', function() {
+        const filter = this.getAttribute('data-filter');
+        
+        document.querySelectorAll('#users [data-filter]').forEach(btn => btn.classList.remove('active'));
+        this.classList.add('active');
+        
+        const rows = document.querySelectorAll('#users tbody tr');
+        rows.forEach(row => {
+            if (filter === 'all' || row.getAttribute('data-type') === filter) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    });
+});
+
+// Filter functionality for queries
+document.querySelectorAll('#queries [data-filter]').forEach(button => {
+    button.addEventListener('click', function() {
+        const filter = this.getAttribute('data-filter');
+        
+        document.querySelectorAll('#queries [data-filter]').forEach(btn => btn.classList.remove('active'));
+        this.classList.add('active');
+        
+        const rows = document.querySelectorAll('#queries tbody tr');
+        rows.forEach(row => {
+            if (filter === 'all' || row.getAttribute('data-status') === filter) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    });
+});
+
+// Load topics
+async function loadTopics() {
+    try {
+        const response = await fetch('/api/topics');
+        const topics = await response.json();
+        
+        const topicsList = document.getElementById('topicsList');
+        topicsList.innerHTML = topics.map(topic => `
+            <div class="col-md-6 col-lg-4 mb-3">
+                <div class="card">
+                    <div class="card-body">
+                        <h6 class="card-title">${topic.name}</h6>
+                        <p class="card-text text-muted">${topic.description}</p>
+                        <span class="badge bg-secondary">${topic.category}</span>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    } catch (error) {
+        console.error('Error loading topics:', error);
+    }
+}
+
+// Show add topic modal
+function showAddTopicModal() {
+    const modal = new bootstrap.Modal(document.getElementById('addTopicModal'));
+    modal.show();
+}
+
+// Add topic form submission
+document.getElementById('addTopicForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const data = {
+        name: document.getElementById('topicName').value,
+        description: document.getElementById('topicDescription').value,
+        category: document.getElementById('topicCategory').value
+    };
+    
+    try {
+        const response = await fetch('/admin/manage_topics', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        
+        if (response.ok) {
+            showAlert(result.message, 'success');
+            document.getElementById('addTopicForm').reset();
+            const modal = bootstrap.Modal.getInstance(document.getElementById('addTopicModal'));
+            modal.hide();
+            loadTopics();
+        } else {
+            showAlert(result.error, 'danger');
+        }
+    } catch (error) {
+        showAlert('An error occurred. Please try again.', 'danger');
+    }
+});
+
+// Show assign expert modal
+function showAssignExpertModal() {
+    const modal = new bootstrap.Modal(document.getElementById('assignExpertModal'));
+    modal.show();
+}
+
+// Assign expert form submission
+document.getElementById('assignExpertForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const data = {
+        expert_id: document.getElementById('expertSelect').value,
+        district: document.getElementById('expertDistrict').value,
+        topics: document.getElementById('expertTopics').value
+    };
+    
+    try {
+        const response = await fetch('/admin/manage_experts', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        
+        if (response.ok) {
+            showAlert(result.message, 'success');
+            document.getElementById('assignExpertForm').reset();
+            const modal = bootstrap.Modal.getInstance(document.getElementById('assignExpertModal'));
+            modal.hide();
+        } else {
+            showAlert(result.error, 'danger');
+        }
+    } catch (error) {
+        showAlert('An error occurred. Please try again.', 'danger');
+    }
+});
+
+// Load topics when topics tab is shown
+document.getElementById('topics-tab').addEventListener('shown.bs.tab', loadTopics);
+
+// View user details
+function viewUser(userId) {
+    // Implementation for viewing user details
+    alert('View user details functionality will be implemented here.');
+}
+
+// Verify user
+async function verifyUser(userId) {
+    if (!confirm('Are you sure you want to verify this user?')) {
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/admin/verify_user/${userId}`, {
+            method: 'POST'
+        });
+        
+        if (response.ok) {
+            showAlert('User verified successfully!', 'success');
+            setTimeout(() => location.reload(), 1500);
+        } else {
+            showAlert('Error verifying user.', 'danger');
+        }
+    } catch (error) {
+        showAlert('An error occurred. Please try again.', 'danger');
+    }
+}
+
+// View query details
+async function viewQuery(queryId) {
+    try {
+        const response = await fetch(`/api/queries/${queryId}`);
+        const data = await response.json();
+        
+        alert(`Query: ${data.query.title}\nStatus: ${data.query.status}\nResponses: ${data.responses.length}`);
+    } catch (error) {
+        showAlert('Error loading query details.', 'danger');
+    }
+}
+
+function showAlert(message, type) {
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+    alertDiv.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    const container = document.querySelector('.container');
+    container.insertBefore(alertDiv, container.firstChild);
+    
+    setTimeout(() => {
+        if (alertDiv.parentNode) {
+            alertDiv.remove();
+        }
+    }, 5000);
+}
+</script>
+{% endblock %}
