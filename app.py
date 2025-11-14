@@ -25,12 +25,16 @@ load_dotenv()
 app = Flask(__name__)
 app.config['SECRET_KEY'] = os.getenv('SECRET_KEY', 'your-secret-key-here')
 
-# Database configuration - PostgreSQL for Vercel, SQLite for local development
+# Database configuration - PostgreSQL for production, SQLite for local development
 database_url = os.getenv('DATABASE_URL')
 if database_url:
-    # PostgreSQL for production (Vercel)
+    # PostgreSQL for production (Netlify/Vercel)
+    # Convert postgres:// to postgresql:// and use psycopg3 if available
     if database_url.startswith('postgres://'):
-        database_url = database_url.replace('postgres://', 'postgresql://', 1)
+        database_url = database_url.replace('postgres://', 'postgresql+psycopg://', 1)
+    elif database_url.startswith('postgresql://') and 'psycopg' not in database_url:
+        # Use psycopg3 if psycopg is installed (modern driver with better Python 3.14 support)
+        database_url = database_url.replace('postgresql://', 'postgresql+psycopg://', 1)
     app.config['SQLALCHEMY_DATABASE_URI'] = database_url
 else:
     # SQLite for local development
